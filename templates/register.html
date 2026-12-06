@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-md-6">
+    <div class="glass-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2">New Student Account</span>
+        <h3 class="fw-bold mb-1">Join CampusShelf</h3>
+        <p class="small text-secondary mb-0">Start with 50 Trust Points &bull; Share &amp; Recover Safely</p>
+      </div>
+      <form method="POST">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="name" class="form-control" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Roll Number</label>
+            <input type="text" name="roll_number" class="form-control" placeholder="e.g. 2409301015" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">College Email</label>
+            <input type="email" name="email" class="form-control" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone</label>
+            <input type="text" name="phone" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control" required />
+          </div>
+        </div>
+        <button class="btn btn-warning w-100 rounded-pill fw-bold py-2 mt-4">Create Student Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

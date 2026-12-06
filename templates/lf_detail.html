@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="glass-card p-4 mb-4">
+      <div class="img-wrap rounded-4 mb-3" style="height:310px;">
+        <img src="{{ img_url(item.image_filename or '') }}" class="card-img-top" alt="{{ item.title }}"
+             onerror="this.outerHTML='<div class=\'img-fallback\'><i class=\'bi bi-search fs-1 mb-2\'></i><strong>{{ item.title|e }}</strong></div>'" />
+      </div>
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge bg-{{ 'danger' if item.item_type=='lost' else 'info text-dark' }}">{{ item.item_type|upper }}</span>
+        <span class="badge bg-{{ 'success' if item.status=='resolved' else 'secondary' }}">{{ item.status|replace('_', ' ')|title }}</span>
+        <span class="badge bg-primary bg-opacity-25 text-info">{{ item.category }}</span>
+      </div>
+      <h2 class="fw-bold mb-1">{{ item.title }}</h2>
+      <p class="small text-info mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> {{ item.location }} &bull; {{ item.date_occurred }}</p>
+      <p class="text-light opacity-90">{{ item.description }}</p>
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-circle">{{ item.poster.name[0]|upper }}</div>
+          <div>
+            <div class="fw-bold">{{ item.poster.name }} <small class="text-secondary">({{ item.poster.roll_number }})</small></div>
+            <div class="small text-warning">{{ item.poster.trust_points }} Trust Pts &bull; {{ item.poster.trust_rating }} &#9733;</div>
+          </div>
+        </div>
+        {% if current_user.is_authenticated and (current_user.id == item.user_id or current_user.is_admin) %}
+          <form method="POST" action="{{ url_for('delete_lf', item_id=item.id) }}">
+            <button class="btn btn-outline-danger btn-sm rounded-pill">Delete Post</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if possible_matches %}
+      <div class="glass-card p-4 border-warning">
+        <h5 class="fw-bold text-warning mb-3"><i class="bi bi-stars me-1"></i> Possible Smart Matches!</h5>
+        {% for m in possible_matches %}
+          <a href="{{ url_for('lf_detail', item_id=m.id) }}" class="dash-mini-card text-decoration-none text-light mb-2">
+            <img src="{{ img_url(m.image_filename or '') }}" class="dash-thumb"
+                 onerror="this.outerHTML='<div class=\'dash-thumb-fallback\'><i class=\'bi bi-stars\'></i></div>'" />
+            <div>
+              <div class="fw-bold">{{ m.title }}</div>
+              <div class="small text-info">{{ m.item_type|upper }} &bull; {{ m.location }} &bull; {{ m.date_occurred }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {% if current_user.is_authenticated and current_user.id != item.user_id and item.status == 'open' %}
+      <div class="glass-card p-4 mb-4">
+        <h5 class="fw-bold text-info mb-2">Submit Verification Claim</h5>
+        <form method="POST" action="{{ url_for('submit_claim', item_id=item.id) }}">
+          <textarea name="message" rows="3" class="form-control mb-3" placeholder="Describe a unique mark, sticker, or proof of ownership..." required></textarea>
+          <button class="btn btn-info text-dark fw-bold w-100 rounded-pill">Send Claim</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if current_user.is_authenticated and (current_user.id == item.user_id or current_user.is_admin) %}
+      <div class="glass-card p-4">
+        <h5 class="fw-bold mb-3">Submitted Claims ({{ item.claims|length }})</h5>
+        {% for c in item.claims %}
+          <div class="p-3 mb-2 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+            <div class="d-flex justify-content-between">
+              <strong>{{ c.claimant.name }}</strong>
+              <span class="badge bg-{{ 'success' if c.status=='approved' else ('danger' if c.status=='rejected' else 'warning text-dark') }}">{{ c.status|title }}</span>
+            </div>
+            <p class="small text-light opacity-75 my-2">{{ c.message }}</p>
+            {% if c.status == 'pending' %}
+              <div class="d-flex gap-2">
+                <form method="POST" action="{{ url_for('handle_claim', claim_id=c.id, action='approve') }}">
+                  <button class="btn btn-success btn-sm rounded-pill">Approve (+15 pts)</button>
+                </form>
+                <form method="POST" action="{{ url_for('handle_claim', claim_id=c.id, action='reject') }}">
+                  <button class="btn btn-outline-danger btn-sm rounded-pill">Reject</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">No claims submitted yet.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

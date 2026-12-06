@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-md-5">
+    <div class="glass-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <span class="badge bg-primary bg-opacity-25 text-info px-3 py-2 rounded-pill mb-2">Campus Access</span>
+        <h3 class="fw-bold mb-1">Welcome Back</h3>
+        <p class="small text-secondary mb-0">Sign in to borrow, lend, or recover items</p>
+      </div>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">College Email</label>
+          <input type="email" id="emailInput" name="email" class="form-control" placeholder="name@college.edu" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" id="passInput" name="password" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button class="btn btn-warning w-100 rounded-pill fw-bold py-2">Login to CampusShelf</button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+        <div class="small text-secondary mb-2 fw-semibold">1-Click Demo Login:</div>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-outline-info btn-sm rounded-pill" onclick="fillDemo('reeva@college.edu','pass123')">
+            Reeva (Roll: 2409301015)
+          </button>
+          <button type="button" class="btn btn-outline-warning btn-sm rounded-pill" onclick="fillDemo('akshat@college.edu','pass123')">
+            Akshat (Roll: 24093010151)
+          </button>
+          <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="fillDemo('admin@college.edu','admin123')">
+            Campus Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function fillDemo(e, p) {
+    document.getElementById('emailInput').value = e;
+    document.getElementById('passInput').value = p;
+  }
+</script>
+{% endblock %}

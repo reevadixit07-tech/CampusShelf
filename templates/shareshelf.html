@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}ShareShelf{% endblock %}
+{% block content %}
+<div class="page-header-card d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <span class="badge bg-warning text-dark rounded-pill mb-2">Community Tool &amp; Book Library</span>
+    <h2 class="fw-bold mb-1">ShareShelf — Borrow &amp; Lend</h2>
+    <p class="small opacity-75 mb-0">Borrow calculators, lab coats, books &amp; electronics from verified classmates.</p>
+  </div>
+  <button class="btn btn-warning rounded-pill fw-bold px-4" data-bs-toggle="collapse" data-bs-target="#shareForm">
+    <i class="bi bi-plus-circle-fill me-1"></i> List an Item (+5 Pts)
+  </button>
+</div>
+
+<div class="collapse mb-4" id="shareForm">
+  <div class="glass-card p-4">
+    <h5 class="fw-bold mb-3 text-warning">Add Item to ShareShelf</h5>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label small">Item Name</label><input type="text" name="title" class="form-control" required /></div>
+        <div class="col-md-3">
+          <label class="form-label small">Category</label>
+          <select name="category" class="form-select">{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Condition</label>
+          <select name="condition" class="form-select"><option>Like New</option><option selected>Good</option><option>Fair</option></select>
+        </div>
+        <div class="col-md-3"><label class="form-label small">Upload Photo (.jpg/.png)</label><input type="file" name="image" class="form-control" accept="image/*" /></div>
+        <div class="col-12"><label class="form-label small">Description</label><textarea name="description" rows="2" class="form-control" required></textarea></div>
+      </div>
+      <button class="btn btn-success rounded-pill px-4 mt-3 fw-semibold">Publish on ShareShelf</button>
+    </form>
+  </div>
+</div>
+
+<!-- Category Pills -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('shareshelf') }}" class="cat-pill {{ 'active' if selected_cat=='all' }}">All Categories</a>
+  {% for cat in categories %}
+    <a href="{{ url_for('shareshelf', category=cat, status=selected_status, q=q) }}" class="cat-pill {{ 'active' if selected_cat==cat }}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<!-- Search Bar -->
+<form method="GET" class="glass-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search Arduino, CLRS, keyboard, charger..." /></div>
+    <div class="col-md-2">
+      <select name="category" class="form-select">
+        <option value="all">All Categories</option>
+        {% for cat in categories %}<option value="{{ cat }}" {{ 'selected' if selected_cat==cat }}>{{ cat }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="all" {{ 'selected' if selected_status=='all' }}>All Status</option>
+        <option value="available" {{ 'selected' if selected_status=='available' }}>Available</option>
+        <option value="borrowed" {{ 'selected' if selected_status=='borrowed' }}>Borrowed</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-info text-dark fw-bold w-100 rounded-pill">Search</button></div>
+  </div>
+</form>
+
+<!-- Products Grid -->
+<div class="row g-4">
+  {% for item in items %}
+  <div class="col-md-6 col-lg-4">
+    <div class="item-card card-share h-100 d-flex flex-column">
+      <div class="img-wrap">
+        <img src="{{ img_url(item.image_filename or '') }}" class="card-img-top" alt="{{ item.title }}"
+             onerror="this.outerHTML='<div class=\'img-fallback\'><i class=\'bi bi-box2-heart fs-1 mb-2\'></i><strong>{{ item.title|e }}</strong><small class=\'opacity-75 mt-1\'>{{ item.category }}</small></div>'" />
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-{{ 'success' if item.status=='available' else 'secondary' }}">
+            {% if item.status=='available' %}<span class="pulse-dot"></span>{% endif %}{{ item.status|title }}
+          </span>
+          {% if item.is_community_donated %}
+            <span class="badge bg-info text-dark">Unclaimed &rarr; Shelf</span>
+          {% else %}
+            <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25">{{ item.condition }}</span>
+          {% endif %}
+        </div>
+        <h5 class="fw-bold mb-1">{{ item.title }}</h5>
+        <div class="d-flex align-items-center gap-2 my-2">
+          <div class="avatar-circle" style="width:28px;height:28px;font-size:11px;">{{ item.owner.name[0]|upper }}</div>
+          <span class="small text-secondary">{{ item.owner.name }} &bull; <span class="text-warning">{{ item.owner.trust_rating }} &#9733;</span></span>
+        </div>
+        <p class="small text-light opacity-75 flex-grow-1">{{ item.description[:90] }}{% if item.description|length > 90 %}...{% endif %}</p>
+        <a href="{{ url_for('share_detail', item_id=item.id) }}" class="btn btn-warning btn-sm rounded-pill fw-bold mt-2">View &amp; Borrow</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="col-12"><div class="glass-card p-4 text-center text-secondary">No items match your filter.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

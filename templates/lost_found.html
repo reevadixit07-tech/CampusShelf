@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="page-header-card d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <span class="badge bg-info text-dark rounded-pill mb-2">Smart Campus Recovery</span>
+    <h2 class="fw-bold mb-1">Lost &amp; Found Board</h2>
+    <p class="small opacity-75 mb-0">Report lost belongings, post found items, and verify ownership claims safely.</p>
+  </div>
+  <button class="btn btn-info text-dark rounded-pill fw-bold px-4" data-bs-toggle="collapse" data-bs-target="#reportForm">
+    <i class="bi bi-plus-circle-fill me-1"></i> Report Lost / Found
+  </button>
+</div>
+
+<div class="collapse mb-4" id="reportForm">
+  <div class="glass-card p-4">
+    <h5 class="fw-bold mb-3 text-info">Report an Item</h5>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small">Report Type</label>
+          <select name="item_type" class="form-select" required>
+            <option value="lost">I Lost Something</option>
+            <option value="found">I Found Something</option>
+          </select>
+        </div>
+        <div class="col-md-4"><label class="form-label small">Item Title</label><input type="text" name="title" class="form-control" required /></div>
+        <div class="col-md-4">
+          <label class="form-label small">Category</label>
+          <select name="category" class="form-select">{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+        </div>
+        <div class="col-md-4"><label class="form-label small">Location</label><input type="text" name="location" class="form-control" placeholder="e.g. Library / Block B" required /></div>
+        <div class="col-md-4"><label class="form-label small">Date</label><input type="date" name="date_occurred" class="form-control" required /></div>
+        <div class="col-md-4"><label class="form-label small">Photo (.jpg/.png)</label><input type="file" name="image" class="form-control" accept="image/*" /></div>
+        <div class="col-12"><label class="form-label small">Description</label><textarea name="description" rows="2" class="form-control" required></textarea></div>
+      </div>
+      <button class="btn btn-success rounded-pill px-4 mt-3 fw-semibold">Publish Report</button>
+    </form>
+  </div>
+</div>
+
+<!-- Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('lost_found') }}" class="cat-pill {{ 'active' if selected_type=='all' and selected_cat=='all' }}">All Posts</a>
+  <a href="{{ url_for('lost_found', type='lost', category=selected_cat, q=q) }}" class="cat-pill {{ 'active' if selected_type=='lost' }}">Lost Only</a>
+  <a href="{{ url_for('lost_found', type='found', category=selected_cat, q=q) }}" class="cat-pill {{ 'active' if selected_type=='found' }}">Found Only</a>
+  {% for cat in categories %}
+    <a href="{{ url_for('lost_found', category=cat, type=selected_type, q=q) }}" class="cat-pill {{ 'active' if selected_cat==cat }}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<form method="GET" class="glass-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search calculator, bottle, ID card..." /></div>
+    <div class="col-md-3">
+      <select name="type" class="form-select">
+        <option value="all" {{ 'selected' if selected_type=='all' }}>All Types</option>
+        <option value="lost" {{ 'selected' if selected_type=='lost' }}>Lost</option>
+        <option value="found" {{ 'selected' if selected_type=='found' }}>Found</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="category" class="form-select">
+        <option value="all">All Categories</option>
+        {% for cat in categories %}<option value="{{ cat }}" {{ 'selected' if selected_cat==cat }}>{{ cat }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-warning text-dark fw-bold w-100 rounded-pill">Search</button></div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for item in items %}
+  <div class="col-md-6 col-lg-4">
+    <div class="item-card {{ 'card-lost' if item.item_type=='lost' else 'card-found' }} h-100 d-flex flex-column">
+      <div class="img-wrap">
+        <img src="{{ img_url(item.image_filename or '') }}" class="card-img-top" alt="{{ item.title }}"
+             onerror="this.outerHTML='<div class=\'img-fallback\'><i class=\'bi bi-search fs-1 mb-2\'></i><strong>{{ item.title|e }}</strong><small class=\'opacity-75 mt-1\'>{{ item.location }}</small></div>'" />
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge bg-{{ 'danger' if item.item_type=='lost' else 'info text-dark' }}">{{ item.item_type|upper }}</span>
+          <span class="badge bg-{{ 'success' if item.status=='resolved' else 'secondary' }}">{{ item.status|title }}</span>
+        </div>
+        <h5 class="fw-bold mb-1">{{ item.title }}</h5>
+        <p class="small text-info mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> {{ item.location }} &bull; {{ item.date_occurred }}</p>
+        <p class="small text-light opacity-75 flex-grow-1">{{ item.description[:85] }}{% if item.description|length > 85 %}...{% endif %}</p>
+        <a href="{{ url_for('lf_detail', item_id=item.id) }}" class="btn btn-outline-info btn-sm rounded-pill fw-semibold mt-2">View Details &amp; Claim</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="col-12"><div class="glass-card p-4 text-center text-secondary">No matching posts found.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

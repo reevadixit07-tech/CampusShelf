@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<!-- Student Profile Banner -->
+<div class="page-header-card mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="avatar-circle" style="width:58px;height:58px;font-size:22px;">{{ current_user.name[0]|upper }}</div>
+      <div>
+        <h2 class="fw-bold mb-0">{{ current_user.name }}</h2>
+        <div class="small opacity-75">Roll No: <strong>{{ current_user.roll_number }}</strong> &bull; {{ current_user.email }}</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <div class="bg-dark bg-opacity-50 px-3 py-2 rounded-4 text-center border border-warning border-opacity-25">
+        <div class="fs-5 fw-bold text-warning">{{ current_user.trust_points }}</div>
+        <div class="small opacity-75">Trust Pts</div>
+      </div>
+      <div class="bg-dark bg-opacity-50 px-3 py-2 rounded-4 text-center border border-info border-opacity-25">
+        <div class="fs-5 fw-bold text-info">{{ current_user.trust_rating }} &#9733;</div>
+        <div class="small opacity-75">Rating</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications -->
+<div class="glass-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="bi bi-bell-fill text-warning me-2"></i>Notifications</h5>
+    <form method="POST" action="{{ url_for('mark_notifications_read') }}">
+      <button class="btn btn-outline-light btn-sm rounded-pill">Mark All Read</button>
+    </form>
+  </div>
+  {% for n in notifications %}
+    <a href="{{ n.link }}" class="d-flex justify-content-between align-items-center p-2 px-3 mb-2 rounded-3 text-decoration-none {{ 'bg-primary bg-opacity-25 border border-primary border-opacity-50 text-white fw-semibold' if not n.is_read else 'bg-dark bg-opacity-25 text-secondary' }}">
+      <span class="small">{{ n.message }}</span>
+      {% if not n.is_read %}<span class="badge bg-warning text-dark">New</span>{% endif %}
+    </a>
+  {% else %}
+    <p class="text-secondary small mb-0">No notifications yet.</p>
+  {% endfor %}
+</div>
+
+<!-- Visual Cards Grid -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-warning mb-0"><i class="bi bi-box2-heart-fill me-2"></i>My ShareShelf Items ({{ my_shares|length }})</h5>
+        <a href="{{ url_for('shareshelf') }}" class="btn btn-outline-warning btn-sm rounded-pill">+ Add</a>
+      </div>
+      <div class="d-grid gap-2 mb-4">
+        {% for s in my_shares %}
+          <a href="{{ url_for('share_detail', item_id=s.id) }}" class="dash-mini-card text-decoration-none text-light">
+            <img src="{{ img_url(s.image_filename or '') }}" class="dash-thumb"
+                 onerror="this.outerHTML='<div class=\'dash-thumb-fallback\'><i class=\'bi bi-box2-heart\'></i></div>'" />
+            <div class="flex-grow-1">
+              <div class="fw-bold">{{ s.title }}</div>
+              <div class="small text-secondary">{{ s.category }} &bull; {{ s.condition }}</div>
+            </div>
+            <span class="badge bg-{{ 'success' if s.status=='available' else 'secondary' }}">{{ s.status|title }}</span>
+          </a>
+        {% else %}<p class="text-secondary small">None listed yet.</p>{% endfor %}
+      </div>
+
+      <h5 class="fw-bold text-info mb-3"><i class="bi bi-arrow-down-up me-2"></i>My Borrow Requests ({{ my_borrows|length }})</h5>
+      <div class="d-grid gap-2">
+        {% for b in my_borrows %}
+          <a href="{{ url_for('share_detail', item_id=b.item.id) }}" class="dash-mini-card text-decoration-none text-light">
+            <img src="{{ img_url(b.item.image_filename or '') }}" class="dash-thumb"
+                 onerror="this.outerHTML='<div class=\'dash-thumb-fallback\'><i class=\'bi bi-book\'></i></div>'" />
+            <div class="flex-grow-1">
+              <div class="fw-bold">{{ b.item.title }}</div>
+              <div class="small text-secondary">Owner: {{ b.item.owner.name }} &bull; {{ b.borrow_days }} days</div>
+            </div>
+            <span class="badge bg-{{ 'success' if b.status=='returned' else 'info text-dark' }}">{{ b.status|title }}</span>
+          </a>
+        {% else %}<p class="text-secondary small">No borrow requests sent.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-info mb-0"><i class="bi bi-compass-fill me-2"></i>My Lost &amp; Found Posts ({{ my_lf|length }})</h5>
+        <a href="{{ url_for('lost_found') }}" class="btn btn-outline-info btn-sm rounded-pill">+ Report</a>
+      </div>
+      <div class="d-grid gap-2 mb-4">
+        {% for l in my_lf %}
+          <a href="{{ url_for('lf_detail', item_id=l.id) }}" class="dash-mini-card text-decoration-none text-light">
+            <img src="{{ img_url(l.image_filename or '') }}" class="dash-thumb"
+                 onerror="this.outerHTML='<div class=\'dash-thumb-fallback\'><i class=\'bi bi-search\'></i></div>'" />
+            <div class="flex-grow-1">
+              <div class="fw-bold">{{ l.title }}</div>
+              <div class="small text-secondary">{{ l.item_type|upper }} &bull; {{ l.location }}</div>
+            </div>
+            <span class="badge bg-{{ 'success' if l.status=='resolved' else 'secondary' }}">{{ l.status|replace('_',' ')|title }}</span>
+          </a>
+        {% else %}<p class="text-secondary small">No posts yet.</p>{% endfor %}
+      </div>
+
+      <h5 class="fw-bold text-warning mb-3"><i class="bi bi-shield-check me-2"></i>My Submitted Claims ({{ my_claims|length }})</h5>
+      <div class="d-grid gap-2">
+        {% for c in my_claims %}
+          <a href="{{ url_for('lf_detail', item_id=c.item.id) }}" class="dash-mini-card text-decoration-none text-light">
+            <img src="{{ img_url(c.item.image_filename or '') }}" class="dash-thumb"
+                 onerror="this.outerHTML='<div class=\'dash-thumb-fallback\'><i class=\'bi bi-check2-circle\'></i></div>'" />
+            <div class="flex-grow-1">
+              <div class="fw-bold">{{ c.item.title }}</div>
+              <div class="small text-secondary">{{ c.message[:45] }}...</div>
+            </div>
+            <span class="badge bg-{{ 'success' if c.status=='approved' else ('danger' if c.status=='rejected' else 'warning text-dark') }}">{{ c.status|title }}</span>
+          </a>
+        {% else %}<p class="text-secondary small">No claims submitted.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

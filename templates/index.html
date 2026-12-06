@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero-banner p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-dark bg-opacity-50 border border-light border-opacity-25 rounded-pill px-3 py-2 mb-3">
+        <span class="pulse-dot"></span> Live Campus Exchange &amp; Recovery Network
+      </span>
+      <h1 class="display-5 fw-bold mb-3">Borrow Campus Gear.<br/>Recover Lost Belongings.</h1>
+      <p class="lead opacity-90 mb-4">
+        One trusted student hub uniting peer-to-peer lending, smart Lost &amp; Found matching, and a unified Trust Score leaderboard.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('shareshelf') }}" class="btn btn-warning btn-lg rounded-pill fw-bold px-4 shadow">
+          <i class="bi bi-box2-heart-fill me-1"></i> Explore ShareShelf
+        </a>
+        <a href="{{ url_for('lost_found') }}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+          <i class="bi bi-search me-1"></i> Lost &amp; Found Board
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="glass-card p-3">
+        <div class="small text-info fw-bold mb-2"><i class="bi bi-lightning-charge-fill"></i> Smart Bridge Feature</div>
+        <p class="small mb-2 text-light">Unclaimed Found items don't gather dust—Admins can convert them straight into free community items on <strong>ShareShelf</strong>!</p>
+        <span class="badge bg-success">Zero Waste Campus</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Colorful Stat Tiles -->
+<div class="row g-3 mb-5">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-indigo d-flex justify-content-between align-items-center">
+      <div><div class="fs-2 fw-bold">{{ stats.shared_items }}</div><div class="small opacity-90">ShareShelf Items</div></div>
+      <i class="bi bi-box-seam fs-1 opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-emerald d-flex justify-content-between align-items-center">
+      <div><div class="fs-2 fw-bold">{{ stats.completed_borrows }}</div><div class="small opacity-90">Successful Borrows</div></div>
+      <i class="bi bi-check2-circle fs-1 opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-amber d-flex justify-content-between align-items-center">
+      <div><div class="fs-2 fw-bold">{{ stats.reunited_items }}</div><div class="small opacity-90">Items Reunited</div></div>
+      <i class="bi bi-stars fs-1 opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-cyan d-flex justify-content-between align-items-center">
+      <div><div class="fs-2 fw-bold">{{ stats.moved_to_shelf }}</div><div class="small opacity-90">Unclaimed &rarr; Shelf</div></div>
+      <i class="bi bi-arrow-repeat fs-1 opacity-50"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Top Trusted Students -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Trusted Students</h4>
+  <span class="badge bg-primary bg-opacity-25 border border-primary text-info">Shared Reputation Score</span>
+</div>
+<div class="row g-3 mb-5">
+  {% for u in top_trusted %}
+  <div class="col-md-6 col-lg-3">
+    <div class="glass-card p-3 h-100">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <div class="avatar-circle">{{ u.name[0]|upper }}</div>
+        <div>
+          <div class="fw-bold">{{ u.name }}</div>
+          <div class="small text-secondary">Roll: {{ u.roll_number }}</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between small mt-3 mb-1">
+        <span class="text-info fw-semibold">{{ u.trust_points }} Trust Pts</span>
+        <span class="text-warning fw-bold">{{ u.trust_rating }} &#9733;</span>
+      </div>
+      <div class="progress" style="height:6px;background:rgba(255,255,255,0.1);">
+        <div class="progress-bar bg-gradient bg-warning" style="width: {{ [u.trust_points, 100]|min }}%;"></div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Visual Showcase: Latest on ShareShelf -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-grid-fill text-warning me-2"></i>Featured on ShareShelf</h4>
+  <a href="{{ url_for('shareshelf') }}" class="btn btn-sm btn-outline-warning rounded-pill">View All {{ stats.shared_items }} &rarr;</a>
+</div>
+<div class="row g-4 mb-5">
+  {% for item in recent_share %}
+  <div class="col-md-4">
+    <div class="item-card card-share h-100 d-flex flex-column">
+      <div class="img-wrap">
+        <img src="{{ img_url(item.image_filename or '') }}" class="card-img-top" alt="{{ item.title }}"
+             onerror="this.outerHTML='<div class=\'img-fallback\'><i class=\'bi bi-box2-heart fs-1 mb-2\'></i><strong>{{ item.title|e }}</strong></div>'" />
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge bg-{{ 'success' if item.status=='available' else 'secondary' }}">{{ item.status|title }}</span>
+          <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">{{ item.category }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">{{ item.title }}</h6>
+        <div class="small text-secondary mb-2">Owner: {{ item.owner.name }} ({{ item.owner.trust_rating }} &#9733;)</div>
+        <a href="{{ url_for('share_detail', item_id=item.id) }}" class="btn btn-warning btn-sm rounded-pill fw-semibold mt-auto">View &amp; Borrow</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Visual Showcase: Recent Lost & Found -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-compass-fill text-info me-2"></i>Recent Lost &amp; Found</h4>
+  <a href="{{ url_for('lost_found') }}" class="btn btn-sm btn-outline-info rounded-pill">View All &rarr;</a>
+</div>
+<div class="row g-4">
+  {% for item in recent_lf %}
+  <div class="col-md-4">
+    <div class="item-card {{ 'card-lost' if item.item_type=='lost' else 'card-found' }} h-100 d-flex flex-column">
+      <div class="img-wrap">
+        <img src="{{ img_url(item.image_filename or '') }}" class="card-img-top" alt="{{ item.title }}"
+             onerror="this.outerHTML='<div class=\'img-fallback\'><i class=\'bi bi-search fs-1 mb-2\'></i><strong>{{ item.title|e }}</strong></div>'" />
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge bg-{{ 'danger' if item.item_type=='lost' else 'info text-dark' }}">{{ item.item_type|upper }}</span>
+          <span class="small text-secondary">{{ item.date_occurred }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">{{ item.title }}</h6>
+        <div class="small text-secondary mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> {{ item.location }}</div>
+        <a href="{{ url_for('lf_detail', item_id=item.id) }}" class="btn btn-outline-info btn-sm rounded-pill mt-auto">Inspect &amp; Claim</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
